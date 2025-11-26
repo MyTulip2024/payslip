@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e40af">
+    <title>Change Profile Picture - Yazaki Torres</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 16px;
+            background: #f8fafc;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .profile-pic-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .profile-pic-large {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            overflow: hidden;
+            border: 4px solid #3b82f6;
+            margin-bottom: 12px;
+        }
+
+        #image-preview {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .camera-icon {
+            font-size: 48px;
+            color: #94a3b8;
+        }
+
+        .preview-text {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .upload-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-btn i {
+            color: #3b82f6;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .save-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .save-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Camera modal styles for direct camera access */
+        .camera-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .camera-modal.active {
+            display: flex;
+        }
+
+        .camera-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .camera-header h2 {
+            color: white;
+            font-size: 18px;
+        }
+
+        .close-camera-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-view {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #camera-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-controls {
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .capture-btn {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #3b82f6;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .capture-btn-inner {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #3b82f6;
+        }
+
+        .switch-camera-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #camera-canvas {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .container {
+                padding: 32px;
+            }
+            .profile-pic-large {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 500px;
+                margin: 40px auto;
+                border-radius: 20px;
+                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="dashboard.html" class="back-btn">&larr;</a>
+            <h1>Change Profile Picture</h1>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <div class="profile-pic-container">
+            <div class="profile-pic-large">
+                <div id="image-preview">
+                    <i class="fas fa-camera camera-icon"></i>
+                </div>
+            </div>
+            <p class="preview-text">Preview of your new profile picture</p>
+        </div>
+
+        <div class="upload-options">
+            <button class="option-btn" onclick="document.getElementById('file-input').click()">
+                <i class="fas fa-folder-open"></i> Choose from Gallery
+            </button>
+            <button class="option-btn" onclick="openCamera()">
+                <i class="fas fa-camera"></i> Take Photo
+            </button>
+            <button class="option-btn" onclick="removePhoto()">
+                <i class="fas fa-trash-alt"></i> Remove Current Photo
+            </button>
+        </div>
+
+        <input type="file" id="file-input" accept="image/*" onchange="handleFileSelect(event)">
+
+        <button class="save-btn" id="saveBtn" onclick="saveProfilePicture()" disabled>
+            <i class="fas fa-save"></i> Save Profile Picture
+        </button>
+    </div>
+
+    <!-- Camera modal for direct camera access -->
+    <div class="camera-modal" id="camera-modal">
+        <div class="camera-header">
+            <h2>Take Photo</h2>
+            <button class="close-camera-btn" onclick="closeCamera()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="camera-view">
+            <video id="camera-video" autoplay playsinline></video>
+        </div>
+        <div class="camera-controls">
+            <button class="switch-camera-btn" onclick="switchCamera()">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="capture-btn" onclick="capturePhoto()">
+                <div class="capture-btn-inner"></div>
+            </button>
+            <div style="width: 50px;"></div>
+        </div>
+    </div>
+    <canvas id="camera-canvas"></canvas>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const currentUser = checkAuth();
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        }
+
+        let currentImage = null;
+        const imagePreview = document.getElementById('image-preview');
+        const saveBtn = document.getElementById('saveBtn');
+
+        let cameraStream = null;
+        let facingMode = 'user'; // 'user' for front, 'environment' for back
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    updatePreview(e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+            event.target.value = '';
+        }
+
+        async function openCamera() {
+            const modal = document.getElementById('camera-modal');
+            const video = document.getElementById('camera-video');
+
+            try {
+                // Request camera permission and start stream
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: facingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+
+                video.srcObject = cameraStream;
+                modal.classList.add('active');
+            } catch (error) {
+                console.error('Camera error:', error);
+                alert('Hindi ma-access ang camera. Siguraduhing may permission ang browser para sa camera.');
+            }
+        }
+
+        function closeCamera() {
+            const modal = document.getElementById('camera-modal');
+            const video = document.getElementById('camera-video');
+
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+
+            video.srcObject = null;
+            modal.classList.remove('active');
+        }
+
+        async function switchCamera() {
+            facingMode = facingMode === 'user' ? 'environment' : 'user';
+            
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+            }
+
+            const video = document.getElementById('camera-video');
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: facingMode,
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+
+                video.srcObject = cameraStream;
+            } catch (error) {
+                console.error('Switch camera error:', error);
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('camera-canvas');
+            const context = canvas.getContext('2d');
+
+            // Set canvas size to video size
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            // Draw video frame to canvas
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Convert to data URL
+            const imageData = canvas.toDataURL('image/jpeg', 0.8);
+
+            // Update preview and close camera
+            updatePreview(imageData);
+            closeCamera();
+        }
+
+        function updatePreview(imageData) {
+            currentImage = imageData;
+            imagePreview.style.backgroundImage = `url(${imageData})`;
+            imagePreview.innerHTML = '';
+            saveBtn.disabled = false;
+        }
+
+        function removePhoto() {
+            if (confirm('Are you sure you want to remove your profile picture?')) {
+                currentImage = null;
+                imagePreview.style.backgroundImage = '';
+                imagePreview.innerHTML = '<i class="fas fa-camera camera-icon"></i>';
+                saveBtn.disabled = true;
+                localStorage.removeItem('profilePicture_' + currentUser.employee_no);
+                document.getElementById('alert-container').innerHTML = '<div class="alert alert-success">Profile picture removed</div>';
+            }
+        }
+
+        function saveProfilePicture() {
+            if (currentImage) {
+                localStorage.setItem('profilePicture_' + currentUser.employee_no, currentImage);
+                document.getElementById('alert-container').innerHTML = '<div class="alert alert-success">Profile picture saved successfully!</div>';
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1500);
+            }
+        }
+
+        // Load current profile picture
+        const savedPicture = localStorage.getItem('profilePicture_' + currentUser.employee_no);
+        if (savedPicture) {
+            updatePreview(savedPicture);
+        }
+    </script>
+</body>
+</html>

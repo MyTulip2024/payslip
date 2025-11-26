@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="description" content="Yazaki Torres Employee Payslip Portal">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>Yazaki Torres Payslip - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            min-height: 100dvh; /* Use dvh for better mobile viewport support */
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-form {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid #e2e8f0;
+            padding: 35px 25px;
+            width: 100%;
+            position: relative;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .company-logo {
+            width: 200px;
+            height: auto;
+            margin: 0 auto 15px;
+            max-width: 100%;
+            display: block;
+        }
+
+        .logo-fallback {
+            font-size: 24px;
+            font-weight: 800;
+            color: #f10b1e;
+            letter-spacing: 1px;
+            display: none;
+        }
+
+        .payslip-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #f10b1e;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #9ca3af;
+        }
+
+        .textbox {
+            width: 100%;
+            padding: 14px 14px 14px 40px;
+            border: 2px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 16px; /* Minimum 16px to prevent iOS zoom */
+            transition: all 0.3s ease;
+            background: white;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 52px; /* Larger touch target */
+        }
+
+        .textbox:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .textbox.error {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 6px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #9ca3af;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: #6b7280;
+            background: #f3f4f6;
+        }
+
+        .FP {
+            display: block;
+            text-align: right;
+            color: #3b82f6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            transition: color 0.2s;
+        }
+
+        .FP:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .login-button {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            font-weight: 700;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+            min-height: 52px; /* Larger touch target */
+        }
+
+        .login-button:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            transform: translateY(-2px);
+        }
+
+        .login-button:disabled {
+            background: #93c5fd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider {
+            position: relative;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #d1d5db;
+        }
+
+        .divider-text {
+            background: white;
+            padding: 0 20px;
+            color: #6b7280;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .signup-btn {
+            width: 100%;
+            background: white;
+            color: #374151;
+            font-weight: 700;
+            padding: 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 52px; /* Larger touch target */
+        }
+
+        .signup-btn:hover {
+            background: #f8fafc;
+            border-color: #9ca3af;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile-first responsive - Full width on small screens */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+            }
+            .login-container {
+                max-width: 100%;
+                min-height: 100dvh;
+                justify-content: center;
+                padding: 16px;
+            }
+            .login-form {
+                padding: 32px 24px;
+                border-radius: 20px;
+                box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);
+            }
+            .company-logo {
+                width: 180px;
+            }
+            .payslip-title {
+                font-size: 24px;
+            }
+            .form-group {
+                margin-bottom: 20px;
+            }
+            .textbox {
+                height: 54px;
+                font-size: 16px;
+            }
+            .login-button,
+            .signup-btn {
+                min-height: 54px;
+                font-size: 17px;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 360px) {
+            .login-container {
+                padding: 12px;
+            }
+            .login-form {
+                padding: 28px 20px;
+            }
+            .company-logo {
+                width: 160px;
+            }
+            .payslip-title {
+                font-size: 22px;
+            }
+        }
+
+        /* Responsive - Tablet */
+        @media (min-width: 768px) {
+            .login-container {
+                max-width: 420px;
+            }
+            .login-form {
+                padding: 40px 35px;
+            }
+            .company-logo {
+                width: 220px;
+            }
+        }
+
+        /* Responsive - Laptop */
+        @media (min-width: 1024px) {
+            .login-container {
+                max-width: 450px;
+            }
+            .login-form {
+                padding: 45px 40px;
+            }
+            .company-logo {
+                width: 240px;
+            }
+            .payslip-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-form">
+            <div class="logo-section">
+                <img src="images/YAZAKI-TORRES-LOGO.webp" alt="Yazaki Torres Logo" class="company-logo" id="company-logo" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block';">
+                <div class="logo-fallback" id="logo-fallback">YAZAKI TORRES</div>
+                <h1 class="payslip-title">PAYSLIP</h1>
+                <p class="subtitle">Employee Portal</p>
+            </div>
+
+            <div id="error-alert" style="display: none; color: #ef4444; margin-bottom: 20px; text-align: center; font-weight: 500; padding: 12px; background: #fef2f2; border-radius: 8px;"></div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="employee_number" class="form-label">Employee Number</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <input type="text" id="employee_number" name="employee_number" placeholder="XX-XXXXX" class="textbox" required maxlength="8">
+                    </div>
+                    <div id="employee-error" class="error-message"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <circle cx="12" cy="16" r="1"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <input type="password" id="password" name="password" placeholder="Enter password" class="textbox" required>
+                        <button type="button" class="password-toggle" id="password-toggle">
+                            <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="password-error" class="error-message"></div>
+                </div>
+
+                <a href="forgot-password.html" class="FP">Forgot Password?</a>
+
+                <button type="submit" class="login-button" id="login-btn">
+                    <span id="login-text">Login</span>
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        Logging in...
+                    </div>
+                </button>
+            </form>
+
+            <div class="divider">
+                <span class="divider-text">or</span>
+            </div>
+
+            <button class="signup-btn" onclick="window.location.href='signup.html'">Create Account</button>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 Yazaki Torres. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        }
+
+        // Employee number formatting
+        const employeeInput = document.getElementById('employee_number');
+        employeeInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^0-9-]/g, '');
+            if (value.length >= 2 && !value.includes('-')) {
+                value = value.slice(0, 2) + '-' + value.slice(2);
+            }
+            if (value.length > 8) value = value.slice(0, 8);
+            e.target.value = value;
+        });
+
+        // Password toggle
+        const passwordToggle = document.getElementById('password-toggle');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eye-icon');
+        
+        passwordToggle.addEventListener('click', function() {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            eyeIcon.innerHTML = type === 'password' 
+                ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+                : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+        });
+
+        // Login form submission
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employeeNo = document.getElementById('employee_number').value;
+            const password = document.getElementById('password').value;
+            const errorAlert = document.getElementById('error-alert');
+            const loginBtn = document.getElementById('login-btn');
+            const loginText = document.getElementById('login-text');
+            const loading = document.getElementById('loading');
+
+            // Show loading
+            loginText.style.display = 'none';
+            loading.style.display = 'flex';
+            loginBtn.disabled = true;
+
+            // Simulate login delay
+            setTimeout(() => {
+                const result = authenticateUser(employeeNo, password);
+                
+                if (result.success) {
+                    // Store session
+                    sessionStorage.setItem('currentUser', JSON.stringify(result.user));
+                    window.location.href = 'dashboard.html';
+                } else {
+                    errorAlert.textContent = result.message;
+                    errorAlert.style.display = 'block';
+                    loginText.style.display = 'block';
+                    loading.style.display = 'none';
+                    loginBtn.disabled = false;
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

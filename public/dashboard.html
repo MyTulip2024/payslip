@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e40af">
+    <title>Employee Dashboard - Yazaki Torres</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #e0e7ff 100%);
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 100%;
+            width: 100%;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+            padding: 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-icon:hover {
+            background: rgba(148, 163, 184, 0.1);
+        }
+
+        .nav-icon i {
+            font-size: 18px;
+            color: #475569;
+        }
+
+        .title {
+            text-align: center;
+            flex: 1;
+        }
+
+        .title h1 {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f172a, #475569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .time-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #64748b;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .date-display {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .profile-avatar {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            object-fit: cover;
+        }
+
+        .status-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            background: #10b981;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .profile-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .edit-btn {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .edit-btn:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .action-card {
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .history-card {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .deductions-card {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+        }
+
+        .action-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .action-subtitle {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* Payslip Card */
+        .payslip-card {
+            background: white;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(30, 41, 59, 0.06);
+        }
+
+        .payslip-header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .payslip-header h2 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .payslip-header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .payslip-body {
+            padding: 16px;
+        }
+
+        .payslip-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        .payslip-row:last-child {
+            border-bottom: none;
+        }
+
+        .payslip-label {
+            color: #64748b;
+        }
+
+        .payslip-value {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .payslip-value.green {
+            color: #059669;
+        }
+
+        .payslip-value.red {
+            color: #dc2626;
+        }
+
+        .payslip-value.blue {
+            color: #2563eb;
+        }
+
+        .net-pay-section {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            margin: 16px -16px -16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .net-pay-label {
+            font-size: 12px;
+            color: #059669;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .net-pay-amount {
+            font-size: 28px;
+            font-weight: 700;
+            color: #059669;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .stat-value.green {
+            color: #059669;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        /* Responsive - Tablet */
+        @media (min-width: 768px) {
+            .main-content {
+                padding: 24px;
+                gap: 20px;
+            }
+
+            .profile-content {
+                gap: 24px;
+            }
+
+            .avatar {
+                width: 90px;
+                height: 90px;
+            }
+
+            .profile-name {
+                font-size: 24px;
+            }
+
+            .action-buttons {
+                gap: 16px;
+            }
+
+            .action-card {
+                padding: 20px;
+            }
+
+            .payslip-body {
+                padding: 20px;
+            }
+        }
+
+        /* Responsive - Laptop */
+        @media (min-width: 1024px) {
+            .dashboard {
+                max-width: 900px;
+                margin: 20px auto;
+                border-radius: 20px;
+                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+                min-height: calc(100vh - 40px);
+            }
+
+            .main-content {
+                padding: 32px;
+            }
+
+            .profile-card {
+                padding: 28px;
+            }
+
+            .avatar {
+                width: 100px;
+                height: 100px;
+            }
+
+            .title h1 {
+                font-size: 22px;
+            }
+
+            .action-buttons {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+
+            .stats-grid {
+                gap: 16px;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            .profile-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .badges {
+                justify-content: center;
+            }
+
+            .header-content {
+                padding: 0 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <button class="nav-icon" onclick="confirmLogout()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                
+                <div class="title">
+                    <h1>Employee Dashboard</h1>
+                    <div class="time-display">
+                        <i class="fas fa-clock"></i>
+                        <span id="current-time"></span>
+                    </div>
+                </div>
+                
+                <button class="nav-icon" id="download-payslip-btn">
+                    <i class="fas fa-download"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="date-display" id="current-date"></div>
+
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-content">
+                    <div class="profile-avatar">
+                        <img id="profile-avatar" src="https://placeholder.svg?height=100&width=100&query=professional%20employee%20avatar" alt="Profile" class="avatar">
+                        <div class="status-indicator"></div>
+                    </div>
+                    
+                    <div class="profile-info">
+                        <h2 class="profile-name" id="profile-name">Loading...</h2>
+                        <div class="badges">
+                            <span class="badge badge-blue">
+                                <i class="fas fa-hashtag"></i>
+                                <span id="employee-number">--</span>
+                            </span>
+                            <span class="badge badge-green">
+                                <i class="fas fa-building"></i>
+                                <span id="department">--</span>
+                            </span>
+                        </div>
+                        
+                        <button class="edit-btn" onclick="window.location.href='change-profile.html'">
+                            <i class="fas fa-edit"></i>
+                            Edit Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="action-card history-card" onclick="window.location.href='history.html'">
+                    <div class="action-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h3 class="action-title">History</h3>
+                    <p class="action-subtitle">View past payslips</p>
+                </button>
+
+                <button class="action-card deductions-card" onclick="window.location.href='deductions.html'">
+                    <div class="action-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3 class="action-title">Deductions</h3>
+                    <p class="action-subtitle">View deductions</p>
+                </button>
+            </div>
+
+            <!-- Payslip Card -->
+            <div class="payslip-card">
+                <div class="payslip-header">
+                    <h2>YAZAKI TORRES MANUFACTURING INC.</h2>
+                    <p>Weekly Payslip</p>
+                </div>
+                <div class="payslip-body">
+                    <div class="payslip-row">
+                        <span class="payslip-label">Employee Name:</span>
+                        <span class="payslip-value" id="payslip-name">--</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Employee ID:</span>
+                        <span class="payslip-value" id="payslip-id">--</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Position:</span>
+                        <span class="payslip-value" id="payslip-position">--</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Pay Week:</span>
+                        <span class="payslip-value" id="payslip-week">--</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Basic Salary:</span>
+                        <span class="payslip-value" id="payslip-basic">₱0.00</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Overtime Pay:</span>
+                        <span class="payslip-value" id="payslip-overtime">₱0.00</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Allowances:</span>
+                        <span class="payslip-value" id="payslip-allowances">₱0.00</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Gross Pay:</span>
+                        <span class="payslip-value green" id="payslip-gross">₱0.00</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">SSS:</span>
+                        <span class="payslip-value red" id="payslip-sss">₱0.00</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">PhilHealth:</span>
+                        <span class="payslip-value red" id="payslip-philhealth">₱0.00</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Pag-IBIG:</span>
+                        <span class="payslip-value red" id="payslip-pagibig">₱0.00</span>
+                    </div>
+                    <div class="payslip-row">
+                        <span class="payslip-label">Total Deductions:</span>
+                        <span class="payslip-value red" id="payslip-deductions">₱0.00</span>
+                    </div>
+
+                    <div class="net-pay-section">
+                        <div class="net-pay-label">NET PAY</div>
+                        <div class="net-pay-amount" id="payslip-net">₱0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="days-worked">0</div>
+                    <div class="stat-label">Days Worked</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="hours-worked">0</div>
+                    <div class="stat-label">Hours Worked</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value green" id="attendance-rate">0%</div>
+                    <div class="stat-label">Attendance</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Check authentication
+        const currentUser = checkAuth();
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        }
+
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', { 
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+            });
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        function loadProfilePicture() {
+            const savedPicture = localStorage.getItem('profilePicture_' + currentUser.employee_no);
+            if (savedPicture) {
+                document.getElementById('profile-avatar').src = savedPicture;
+            }
+        }
+
+        // Load user data
+        function loadDashboard() {
+            const employee = getEmployeeData(currentUser.employee_no);
+            const latestPayroll = getLatestPayroll(currentUser.employee_no);
+
+            if (employee) {
+                document.getElementById('profile-name').textContent = employee.name;
+                document.getElementById('employee-number').textContent = employee.employee_no;
+                document.getElementById('department').textContent = employee.department;
+                document.getElementById('payslip-name').textContent = employee.name;
+                document.getElementById('payslip-id').textContent = employee.employee_no;
+                document.getElementById('payslip-position').textContent = employee.position;
+            }
+
+            if (latestPayroll) {
+                document.getElementById('payslip-week').textContent = latestPayroll.week_period;
+                document.getElementById('payslip-basic').textContent = formatCurrency(latestPayroll.basic_salary);
+                document.getElementById('payslip-overtime').textContent = formatCurrency(latestPayroll.overtime_pay);
+                document.getElementById('payslip-allowances').textContent = formatCurrency(latestPayroll.allowances);
+                document.getElementById('payslip-gross').textContent = formatCurrency(latestPayroll.gross_pay);
+                document.getElementById('payslip-sss').textContent = formatCurrency(latestPayroll.sss);
+                document.getElementById('payslip-philhealth').textContent = formatCurrency(latestPayroll.philhealth);
+                document.getElementById('payslip-pagibig').textContent = formatCurrency(latestPayroll.pagibig);
+                document.getElementById('payslip-deductions').textContent = formatCurrency(latestPayroll.total_deductions);
+                document.getElementById('payslip-net').textContent = formatCurrency(latestPayroll.net_salary);
+                document.getElementById('days-worked').textContent = latestPayroll.days_worked;
+                document.getElementById('hours-worked').textContent = latestPayroll.working_hours;
+                document.getElementById('attendance-rate').textContent = Math.round((latestPayroll.days_worked / 22) * 100) + '%';
+            }
+            
+            loadProfilePicture();
+        }
+
+        loadDashboard();
+
+        // Logout confirmation
+        function confirmLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        }
+
+        // Download payslip
+        document.getElementById('download-payslip-btn').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const employee = getEmployeeData(currentUser.employee_no);
+            const latestPayroll = getLatestPayroll(currentUser.employee_no);
+            
+            // Header
+            doc.setFillColor(30, 64, 175);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(18);
+            doc.setFont('helvetica', 'bold');
+            doc.text('YAZAKI TORRES MANUFACTURING INC.', 105, 18, { align: 'center' });
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Weekly Payslip', 105, 28, { align: 'center' });
+            
+            // Reset text color
+            doc.setTextColor(0, 0, 0);
+            
+            // Employee Info Section
+            let y = 55;
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.text('EMPLOYEE INFORMATION', 20, y);
+            doc.setDrawColor(200, 200, 200);
+            doc.line(20, y + 2, 190, y + 2);
+            
+            y += 12;
+            doc.setFont('helvetica', 'normal');
+            doc.text('Employee Name:', 20, y);
+            doc.text(employee ? employee.name : '--', 80, y);
+            
+            y += 8;
+            doc.text('Employee ID:', 20, y);
+            doc.text(employee ? employee.employee_no : '--', 80, y);
+            
+            y += 8;
+            doc.text('Position:', 20, y);
+            doc.text(employee ? employee.position : '--', 80, y);
+            
+            y += 8;
+            doc.text('Department:', 20, y);
+            doc.text(employee ? employee.department : '--', 80, y);
+            
+            y += 8;
+            doc.text('Pay Week:', 20, y);
+            doc.text(latestPayroll ? latestPayroll.week_period : '--', 80, y);
+            
+            // Earnings Section
+            y += 15;
+            doc.setFont('helvetica', 'bold');
+            doc.text('EARNINGS', 20, y);
+            doc.line(20, y + 2, 190, y + 2);
+            
+            y += 12;
+            doc.setFont('helvetica', 'normal');
+            doc.text('Basic Salary:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.basic_salary) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            y += 8;
+            doc.text('Overtime Pay:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.overtime_pay) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            y += 8;
+            doc.text('Allowances:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.allowances) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            y += 8;
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(5, 150, 105);
+            doc.text('Gross Pay:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.gross_pay) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            // Deductions Section
+            doc.setTextColor(0, 0, 0);
+            y += 15;
+            doc.text('DEDUCTIONS', 20, y);
+            doc.line(20, y + 2, 190, y + 2);
+            
+            y += 12;
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(220, 38, 38);
+            doc.text('SSS:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.sss) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            y += 8;
+            doc.text('PhilHealth:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.philhealth) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            y += 8;
+            doc.text('Pag-IBIG:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.pagibig) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            y += 8;
+            doc.setFont('helvetica', 'bold');
+            doc.text('Total Deductions:', 20, y);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.total_deductions) : 'PHP 0.00', 150, y, { align: 'right' });
+            
+            // Net Pay Section
+            y += 15;
+            doc.setFillColor(236, 253, 245);
+            doc.rect(15, y - 5, 180, 25, 'F');
+            doc.setTextColor(5, 150, 105);
+            doc.setFontSize(12);
+            doc.text('NET PAY', 105, y + 5, { align: 'center' });
+            doc.setFontSize(20);
+            doc.text(latestPayroll ? formatCurrencyPDF(latestPayroll.net_salary) : 'PHP 0.00', 105, y + 16, { align: 'center' });
+            
+            // Footer
+            doc.setTextColor(100, 100, 100);
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            doc.text('Generated on: ' + today, 105, 280, { align: 'center' });
+            
+            // Save PDF
+            const filename = 'Payslip_' + (employee ? employee.employee_no : 'unknown') + '_' + (latestPayroll ? latestPayroll.week_period.replace(/\s/g, '_') : 'week') + '.pdf';
+            doc.save(filename);
+        });
+
+        function formatCurrency(amount) {
+            return '₱' + parseFloat(amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        function formatCurrencyPDF(amount) {
+            return 'PHP ' + parseFloat(amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    </script>
+</body>
+</html>

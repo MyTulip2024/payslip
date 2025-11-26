@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e40af">
+    <title>Benefits Dashboard - Yazaki Torres</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 100%;
+            width: 100%;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 16px;
+            background: #f8fafc;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .benefit-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .benefit-card.sss {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+        }
+
+        .benefit-card.philhealth {
+            background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+            border-color: #ef4444;
+        }
+
+        .benefit-card.pagibig {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-color: #22c55e;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            font-size: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #1e293b;
+        }
+
+        .card-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .card-hint {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* History Section */
+        .history-section {
+            display: none;
+        }
+
+        .history-section.active {
+            display: block;
+        }
+
+        .filters {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8fafc;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .container {
+                padding: 24px;
+            }
+            .dashboard-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 900px;
+                margin: 20px auto;
+                border-radius: 20px;
+                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+                min-height: calc(100vh - 40px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filter-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="dashboard-section">
+            <div class="header">
+                <a href="dashboard.html" id="back-link" class="back-btn">&larr;</a>
+                <h1 id="page-title">Benefits Dashboard</h1>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="benefit-card sss" onclick="showHistory('sss')">
+                    <div class="card-icon">🛡️</div>
+                    <div class="card-title">SSS</div>
+                    <div class="card-description">Social Security System</div>
+                    <div class="card-hint">Tap to view contribution history</div>
+                </div>
+
+                <div class="benefit-card philhealth" onclick="showHistory('philhealth')">
+                    <div class="card-icon">❤️</div>
+                    <div class="card-title">PhilHealth</div>
+                    <div class="card-description">Philippine Health Insurance</div>
+                    <div class="card-hint">Tap to view contribution history</div>
+                </div>
+
+                <div class="benefit-card pagibig" onclick="showHistory('pagibig')">
+                    <div class="card-icon">🏠</div>
+                    <div class="card-title">Pag-IBIG</div>
+                    <div class="card-description">Home Development Fund</div>
+                    <div class="card-hint">Tap to view contribution history</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div id="history" class="history-section">
+            <div class="header">
+                <a href="#" class="back-btn" onclick="showDashboard()">&larr;</a>
+                <h1 id="historyTitle">Contribution History</h1>
+            </div>
+
+            <div class="filters">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="yearFilter">Year</label>
+                        <select id="yearFilter" onchange="filterData()">
+                            <option value="">All Years</option>
+                            <option value="2025" selected>2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="monthFilter">Month</label>
+                        <select id="monthFilter" onchange="filterData()">
+                            <option value="">All Months</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="weekFilter">Week</label>
+                        <select id="weekFilter" onchange="filterData()">
+                            <option value="">All Weeks</option>
+                            <option value="1">Week 1</option>
+                            <option value="2">Week 2</option>
+                            <option value="3">Week 3</option>
+                            <option value="4">Week 4</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const currentUser = checkAuth();
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        }
+
+        let currentBenefit = '';
+        let allData = [];
+
+        function showHistory(benefitType) {
+            currentBenefit = benefitType;
+            
+            const titles = {
+                'sss': 'SSS History',
+                'philhealth': 'PhilHealth History',
+                'pagibig': 'Pag-IBIG History'
+            };
+            
+            document.getElementById('historyTitle').textContent = titles[benefitType];
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('history').classList.add('active');
+
+            // Load benefit data
+            allData = getBenefitHistory(currentUser.employee_no, benefitType);
+            filterData();
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('history').classList.remove('active');
+        }
+
+        function filterData() {
+            const year = document.getElementById('yearFilter').value;
+            const month = document.getElementById('monthFilter').value;
+
+            let filtered = allData;
+
+            if (year) {
+                filtered = filtered.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return itemDate.getFullYear() == year;
+                });
+            }
+
+            if (month) {
+                filtered = filtered.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return (itemDate.getMonth() + 1) == month;
+                });
+            }
+
+            renderTable(filtered);
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="no-data">No records found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.map(item => `
+                <tr>
+                    <td>${new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                    <td>${formatCurrency(item.amount)}</td>
+                    <td><span class="status-badge status-paid">${item.status}</span></td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
